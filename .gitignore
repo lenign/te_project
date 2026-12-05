@@ -1,0 +1,44 @@
+# Dependencias
+node_modules/
+.pnp
+.pnp.*
+.yarn/*
+
+# Build de Next.js
+.next/
+out/
+build/
+dist/
+
+# Variables de entorno (API keys)
+.env
+.env*.local
+!.env.example
+
+# Base de datos local
+*.db
+*.db-journal
+*.sqlite
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+*.log
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Editores
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# TypeScript y Vercel
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+
+# Tests
+coverage/
