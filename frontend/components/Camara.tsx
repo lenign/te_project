@@ -64,7 +64,7 @@ export default function Camara() {
         </div>
       </div>
 
-      {/* Botones (todavía sin funcionalidad; se conectan con /api/reconocer) */}
+      {/* Botones: "Scan" se conectará con /api/reconocer; "Formulario" lleva al registro. */}
       <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <button
           type="button"
@@ -73,8 +73,13 @@ export default function Camara() {
           <ScanLine className="w-5 h-5" />
           <span>Scan</span>
         </button>
+        {/* Lleva al formulario de registro y pone el cursor en el primer campo. */}
         <button
           type="button"
+          onClick={() => {
+            document.getElementById("formulario-registro")?.scrollIntoView({ behavior: "smooth" });
+            document.getElementById("tipo")?.focus({ preventScroll: true });
+          }}
           className="w-full flex items-center justify-center gap-2.5 bg-white hover:bg-slate-50 text-slate-700 font-semibold py-3 px-5 rounded-xl border border-slate-300 shadow-sm transition cursor-pointer"
         >
           <FileText className="w-5 h-5 text-slate-600" />

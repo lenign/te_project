@@ -4,6 +4,7 @@ import Encabezado from "@/components/Encabezado";
 import Camara from "@/components/Camara";
 import ComoFunciona from "@/components/ComoFunciona";
 import PanelResultado from "@/components/PanelResultado";
+import FormularioRegistro from "@/components/FormularioRegistro";
 import TablaInventario from "@/components/TablaInventario";
 import { inventarioDemo } from "@/lib/inventario-demo";
 
@@ -22,6 +23,8 @@ export default function Home() {
           <div className="lg:col-span-5 flex flex-col gap-6">
             {/* Sin resultado todavía: se llenará al implementar el Scan. */}
             <PanelResultado resultado={null} />
+            {/* Formulario al lado de la cámara: tipo, peso y observaciones. */}
+            <FormularioRegistro />
           </div>
         </div>
 
