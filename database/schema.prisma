@@ -42,3 +42,13 @@ model Reconocimiento {
   productoId Int
   producto   Producto @relation(fields: [productoId], references: [id])
 }
+
+// Registro manual: lo que el usuario ingresa en el formulario
+// (tipo de producto, peso y observaciones).
+model Registro {
+  id            Int      @id @default(autoincrement())
+  tipo          String // "Maíz", "Frijol" o "Arroz"
+  peso          Float // En kilogramos
+  observaciones String?
+  creadoEn      DateTime @default(now())
+}
