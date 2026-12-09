@@ -34,3 +34,18 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+
+Estrucutra de vistas para el front:
+
+- login
+- Inicio (botones grandes para pantallas tactiles)
+    - Scam
+    - Form de ingreso de valores (peso y correcciones) 
+- Logs (registros anteriores)
+
+
+
+
+Reconoce el producto
+muestra input de ingreso de peso

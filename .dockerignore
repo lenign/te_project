@@ -1,0 +1,11 @@
+# Archivos que NO se copian a la imagen de Docker
+**/node_modules
+**/.next
+**/.env
+frontend/lib/generated
+database/data
+.git
+**/.DS_Store
+
+# Contexto para Claude Code (no se necesita en la imagen)
+**/CLAUDE.md

@@ -1,0 +1,17 @@
+# Levantar todo con:  docker compose up --build
+# Abrir:              http://localhost:3000
+services:
+  frontend:
+    build:
+      context: .                       # raíz del repo (incluye /database)
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "3000:3000"
+    env_file:
+      - frontend/.env                  # aquí va ANTHROPIC_API_KEY
+    environment:
+      DATABASE_URL: "file:../database/data/productos.db"
+    volumes:
+      # El archivo .db vive en ./database/data del equipo anfitrión,
+      # así los datos NO se pierden al borrar o recrear el contenedor.
+      - ./database/data:/app/database/data
