@@ -1,0 +1,13 @@
+{
+  "name": "database",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "migrate": "prisma migrate deploy",
+    "migrate:dev": "prisma migrate dev"
+  },
+  "devDependencies": {
+    "dotenv": "^17.2.3",
+    "prisma": "7.10.1"
+  }
+}
