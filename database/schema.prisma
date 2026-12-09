@@ -48,7 +48,7 @@ model Reconocimiento {
 model Registro {
   id            Int      @id @default(autoincrement())
   tipo          String // "Maíz", "Frijol" o "Arroz"
-  peso          Float // En kilogramos
+  peso          Float // En libras
   observaciones String?
   creadoEn      DateTime @default(now())
 }

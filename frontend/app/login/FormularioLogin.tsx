@@ -1,9 +1,10 @@
 "use client";
 // Formulario de login. Es un componente de cliente porque muestra
-// el mensaje de error y el estado "Ingresando..." sin recargar la página.
+// el mensaje de error y el estado "verificando..." sin recargar la página.
 import { useActionState } from "react";
-import { LoaderCircle, Lock, User } from "lucide-react";
+import { ArrowRight, LoaderCircle } from "lucide-react";
 import { iniciarSesion, type EstadoLogin } from "./acciones";
+import { claseBotonPrimario, claseEtiqueta, claseInput } from "@/lib/estilos";
 
 const estadoInicial: EstadoLogin = { error: "" };
 
@@ -12,59 +13,37 @@ export default function FormularioLogin() {
 
   return (
     <form action={accion} className="space-y-4">
-      {/* Usuario */}
       <div>
-        <label htmlFor="usuario" className="block text-sm font-medium text-slate-700 mb-1.5">
-          Usuario
+        <label htmlFor="usuario" className={claseEtiqueta}>
+          usuario
         </label>
-        <div className="relative">
-          <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            id="usuario"
-            name="usuario"
-            type="text"
-            required
-            autoComplete="username"
-            placeholder="admin"
-            className="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-700"
-          />
-        </div>
+        <input id="usuario" name="usuario" type="text" required autoComplete="username" placeholder="admin" className={claseInput} />
       </div>
 
-      {/* Contraseña */}
       <div>
-        <label htmlFor="password" className="block text-sm font-medium text-slate-700 mb-1.5">
-          Contraseña
+        <label htmlFor="password" className={claseEtiqueta}>
+          contraseña
         </label>
-        <div className="relative">
-          <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            id="password"
-            name="password"
-            type="password"
-            required
-            autoComplete="current-password"
-            placeholder="••••••••"
-            className="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-700"
-          />
-        </div>
+        <input id="password" name="password" type="password" required autoComplete="current-password" placeholder="••••••••" className={claseInput} />
       </div>
 
-      {/* Mensaje de error */}
+      {/* Mensaje de error, estilo salida de consola */}
       {estado.error && (
-        <p aria-live="polite" className="text-sm text-red-700 bg-red-50 border border-red-100 rounded-lg px-3 py-2">
-          {estado.error}
+        <p aria-live="polite" className="text-xs text-error border-l-2 border-error pl-3 py-1">
+          ✗ {estado.error}
         </p>
       )}
 
-      {/* Botón (mismo estilo que "Scan" del diseño) */}
-      <button
-        type="submit"
-        disabled={cargando}
-        className="w-full flex items-center justify-center gap-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-70 text-white font-semibold py-3 px-5 rounded-xl shadow-sm transition cursor-pointer"
-      >
-        {cargando && <LoaderCircle className="w-5 h-5 animate-spin" />}
-        <span>{cargando ? "Ingresando..." : "Ingresar"}</span>
+      <button type="submit" disabled={cargando} className={`${claseBotonPrimario} w-full`}>
+        {cargando ? (
+          <>
+            <LoaderCircle className="w-4 h-4 animate-spin" /> verificando...
+          </>
+        ) : (
+          <>
+            ingresar <ArrowRight className="w-4 h-4" />
+          </>
+        )}
       </button>
     </form>
   );

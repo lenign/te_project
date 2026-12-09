@@ -25,5 +25,5 @@ export async function guardarRegistro(
     data: { tipo, peso, observaciones: observaciones || null },
   });
 
-  return { ok: true, mensaje: `Registro guardado: ${tipo}, ${peso} kg.` };
+  return { ok: true, mensaje: `Registro guardado: ${tipo}, ${peso} lb.` };
 }

@@ -1,74 +1,66 @@
 "use client";
-// Tabla "Inventario (Productos registrados)" con buscador.
+// Tabla de inventario con buscador, estilo consulta de base de datos.
 import { useState } from "react";
 import { Search } from "lucide-react";
+import Panel from "./Panel";
 import type { ProductoInventario } from "@/lib/inventario-demo";
 
 export default function TablaInventario({ productos }: { productos: ProductoInventario[] }) {
   const [busqueda, setBusqueda] = useState("");
 
   // Filtra por nombre sin importar mayúsculas/minúsculas.
-  const filtrados = productos.filter((p) =>
-    p.nombre.toLowerCase().includes(busqueda.toLowerCase()),
+  const filtrados = productos.filter((p) => p.nombre.toLowerCase().includes(busqueda.toLowerCase()));
+
+  const buscador = (
+    <label className="relative flex items-center">
+      <Search className="w-3.5 h-3.5 text-tenue absolute left-2" />
+      <input
+        type="text"
+        value={busqueda}
+        onChange={(e) => setBusqueda(e.target.value)}
+        placeholder="buscar..."
+        className="h-6 w-36 sm:w-52 pl-7 pr-2 bg-fondo border border-borde text-xs text-texto placeholder:text-tenue/60 focus:outline-none focus:border-acento"
+      />
+    </label>
   );
 
   return (
-    <section className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-        <h3 className="font-semibold text-slate-800 text-base">Inventario (Productos registrados)</h3>
-        <div className="relative w-full sm:w-64">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={busqueda}
-            onChange={(e) => setBusqueda(e.target.value)}
-            placeholder="Buscar producto..."
-            className="w-full pl-9 pr-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-700"
-          />
-        </div>
-      </div>
-
+    <Panel titulo="inventario.db" extra={buscador}>
       <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse">
+        <table className="w-full text-left text-xs">
           <thead>
-            <tr className="bg-slate-100/80 text-slate-700 text-xs uppercase tracking-wider">
-              <th className="py-3 px-4 rounded-l-lg font-semibold">Producto</th>
-              <th className="py-3 px-4 font-semibold">Descripción</th>
-              <th className="py-3 px-4 font-semibold">Precio</th>
-              <th className="py-3 px-4 font-semibold">Stock</th>
-              <th className="py-3 px-4 rounded-r-lg font-semibold text-right">Estado</th>
+            <tr className="text-tenue border-b border-borde">
+              <th className="py-2.5 px-4 font-normal">id</th>
+              <th className="py-2.5 px-4 font-normal">producto</th>
+              <th className="py-2.5 px-4 font-normal">descripcion</th>
+              <th className="py-2.5 px-4 font-normal text-right">precio</th>
+              <th className="py-2.5 px-4 font-normal text-right">stock</th>
+              <th className="py-2.5 px-4 font-normal text-right">estado</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 text-sm">
+          <tbody className="divide-y divide-borde">
             {filtrados.map((p) => (
-              <tr key={p.nombre} className="hover:bg-slate-50/80 transition">
-                <td className="py-3 px-4">
-                  <div className="flex items-center gap-3">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.imagen} alt={p.nombre} className="w-9 h-9 rounded-lg object-cover border border-slate-200" />
-                    <span className="font-semibold text-slate-800">{p.nombre}</span>
-                  </div>
-                </td>
-                <td className="py-3 px-4 text-slate-600 text-xs sm:text-sm">{p.descripcion}</td>
-                <td className="py-3 px-4 font-medium text-slate-800 whitespace-nowrap">{p.precio}</td>
-                <td className="py-3 px-4 text-slate-700 whitespace-nowrap">{p.stock}</td>
-                <td className="py-3 px-4 text-right">
-                  <span className="inline-block bg-emerald-100 text-emerald-700 text-xs font-semibold px-3 py-1 rounded-full">
-                    Disponible
-                  </span>
+              <tr key={p.id} className="hover:bg-barra transition-colors">
+                <td className="py-2.5 px-4 text-tenue">{String(p.id).padStart(3, "0")}</td>
+                <td className="py-2.5 px-4 text-texto font-semibold">{p.nombre}</td>
+                <td className="py-2.5 px-4 text-tenue">{p.descripcion}</td>
+                <td className="py-2.5 px-4 text-right text-info whitespace-nowrap">L {p.precio.toFixed(2)}/lb</td>
+                <td className="py-2.5 px-4 text-right text-acento whitespace-nowrap">{p.stock} lb</td>
+                <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                  <span className="text-ok">● disponible</span>
                 </td>
               </tr>
             ))}
             {filtrados.length === 0 && (
               <tr>
-                <td colSpan={5} className="py-6 text-center text-slate-500">
-                  No se encontraron productos.
+                <td colSpan={6} className="py-6 text-center text-tenue">
+                  sin resultados
                 </td>
               </tr>
             )}
           </tbody>
         </table>
       </div>
-    </section>
+    </Panel>
   );
 }

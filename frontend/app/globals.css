@@ -1,12 +1,47 @@
 @import "tailwindcss";
 
-/* Colores y fuente base del diseño (index.html) */
+/* ============================================================
+   Tema oscuro "para programadores".
+   Los colores se definen UNA vez aquí y se usan en las clases
+   de Tailwind: bg-fondo, border-borde, text-acento, etc.
+   ============================================================ */
 @theme inline {
-  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains);
+  --font-sans: var(--font-jetbrains);
+
+  --color-fondo: #0d0f12;    /* fondo de la página */
+  --color-panel: #13161b;    /* fondo de los paneles */
+  --color-barra: #181c22;    /* barras de título e inputs */
+  --color-borde: #262b33;    /* líneas y bordes */
+  --color-texto: #d6dae0;    /* texto principal */
+  --color-tenue: #7d8590;    /* texto secundario */
+  --color-acento: #f2a93b;   /* color de marca (ámbar) */
+  --color-ok: #8bd450;       /* éxito */
+  --color-error: #ff6b6b;    /* error */
+  --color-info: #6cb6ff;     /* valores / info */
 }
 
 body {
-  background-color: #f3f6f9;
-  color: #1e293b;
-  font-family: var(--font-inter), sans-serif;
+  background-color: var(--color-fondo);
+  /* Cuadrícula de puntos muy sutil, como un editor */
+  background-image: radial-gradient(#ffffff0a 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--color-texto);
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+::selection {
+  background: var(--color-acento);
+  color: #000;
+}
+
+/* Cursor parpadeante tipo terminal */
+@keyframes parpadeo {
+  50% { opacity: 0; }
+}
+.cursor-terminal::after {
+  content: "▍";
+  margin-left: 2px;
+  color: var(--color-acento);
+  animation: parpadeo 1s steps(1) infinite;
 }
