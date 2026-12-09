@@ -1,33 +1,35 @@
 # ============================================================
-# Imagen del frontend (Next.js + Prisma/SQLite)
-# Se construye desde la RAÍZ del repo (ver docker-compose.yml),
-# porque necesita la carpeta /database (esquema y migraciones).
+# Imagen "frontend" (Next.js + cliente de Prisma)
+# ------------------------------------------------------------
+# Necesita el esquema de la carpeta database/ solo para generar
+# el cliente de Prisma. Se recibe como un "contexto adicional"
+# llamado "database" (ver docker-compose.yml).
+#
+# Construir solo esta imagen (desde la carpeta frontend/):
+#   docker build --build-context database=../database -t te-frontend .
 # ============================================================
 FROM node:20-slim
 
 # Estructura dentro del contenedor (igual que en el repo):
-#   /app/frontend  -> la app de Next.js
-#   /app/database  -> esquema, migraciones y datos (.db)
-WORKDIR /app
+#   /app/frontend        -> la app de Next.js
+#   /app/database/data   -> el archivo .db (volumen compartido)
+WORKDIR /app/frontend
 
 # Ruta al archivo SQLite (relativa a /app/frontend).
 ENV DATABASE_URL="file:../database/data/productos.db"
 
-# 1) Esquema y migraciones de la base de datos.
-COPY database/schema.prisma ./database/schema.prisma
-COPY database/migrations ./database/migrations
-
-# 2) Dependencias del frontend (se copian primero para aprovechar la caché).
-WORKDIR /app/frontend
-COPY frontend/package.json frontend/package-lock.json ./
+# 1) Dependencias (se copian primero para aprovechar la caché).
+COPY package.json package-lock.json ./
 RUN npm ci
 
+# 2) Esquema de la BD, tomado del contexto adicional "database".
+COPY --from=database schema.prisma /app/database/schema.prisma
+
 # 3) Código del frontend, cliente de Prisma y build de producción.
-COPY frontend/ ./
+COPY . ./
 RUN npx prisma generate && npm run build
 
 EXPOSE 3000
 
-# Al arrancar: aplica migraciones pendientes (crea el .db si no existe)
-# y luego levanta el servidor de Next.js.
-CMD ["sh", "-c", "npx prisma migrate deploy && npm start"]
+# Las migraciones las aplica la imagen "database"; aquí solo se arranca.
+CMD ["npm", "start"]

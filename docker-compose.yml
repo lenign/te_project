@@ -1,10 +1,19 @@
 # Levantar todo con:  docker compose up --build
 # Abrir:              http://localhost:3000
 services:
+  # 1) Crea/actualiza el archivo SQLite aplicando migraciones y termina.
+  database:
+    build:
+      context: ./database
+    volumes:
+      - ./database/data:/app/data
+
+  # 2) La app web. Arranca solo cuando "database" terminó sin errores.
   frontend:
     build:
-      context: .                       # raíz del repo (incluye /database)
-      dockerfile: frontend/Dockerfile
+      context: ./frontend
+      additional_contexts:
+        database: ./database           # para leer schema.prisma
     ports:
       - "3000:3000"
     env_file:
@@ -12,6 +21,10 @@ services:
     environment:
       DATABASE_URL: "file:../database/data/productos.db"
     volumes:
-      # El archivo .db vive en ./database/data del equipo anfitrión,
-      # así los datos NO se pierden al borrar o recrear el contenedor.
+      # Mismo archivo .db que usa el servicio "database".
+      # Vive en ./database/data del equipo anfitrión, así los datos
+      # NO se pierden al borrar o recrear los contenedores.
       - ./database/data:/app/database/data
+    depends_on:
+      database:
+        condition: service_completed_successfully
