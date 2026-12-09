@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventario IA - Reconocimiento Inteligente de Productos</title>
+  <!-- Tailwind CSS para estilos modernos y responsivos -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons para iconos limpios -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f3f6f9;
+      color: #1e293b;
+    }
+    /* Efecto sutil de esquinas de escáner */
+    .scanner-corner {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-color: #22c55e;
+      border-style: solid;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Barra Superior (Header) sin menú lateral -->
+  <header class="bg-white border-b border-slate-200 px-6 py-4 sticky top-0 z-10 shadow-sm">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      
+      <!-- Logo + Título -->
+      <div class="flex items-center gap-3.5">
+        <div class="bg-[#0f293a] p-2.5 rounded-xl flex items-center justify-center shadow-sm">
+          <i data-lucide="package-search" class="w-6 h-6 text-emerald-400"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold text-slate-800 leading-tight">
+              Reconocimiento Inteligente de Productos
+            </h1>
+            <span class="hidden sm:inline-block text-xs font-semibold bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full">
+              Inventario IA
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Control Inteligente / Reconocer producto
+          </p>
+        </div>
+      </div>
+
+      <!-- Indicadores de estado + Usuario -->
+      <div class="flex items-center gap-4">
+        <div class="hidden md:flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-full text-xs text-slate-600">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Sistema activo</span>
+          <span class="text-slate-300">|</span>
+          <span>BD: <strong class="text-slate-700">MySQL</strong></span>
+        </div>
+
+        <!-- Notificación -->
+        <button type="button" class="relative p-2 text-slate-500 hover:bg-slate-100 rounded-full transition">
+          <i data-lucide="bell" class="w-5 h-5"></i>
+          <span class="absolute top-1 right-1 w-4 h-4 bg-red-500 text-white text-[10px] font-bold flex items-center justify-center rounded-full">
+            1
+          </span>
+        </button>
+
+        <!-- Perfil -->
+        <div class="flex items-center gap-2.5 pl-2 border-l border-slate-200">
+          <div class="w-8 h-8 rounded-full bg-slate-200 text-slate-700 font-semibold text-sm flex items-center justify-center">
+            A
+          </div>
+          <span class="text-sm font-medium text-slate-700 hidden sm:inline">Administrador</span>
+          <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Sección Superior: Grid de 2 Columnas -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Columna Izquierda (7 cols): Cámara en tiempo real + Cómo funciona -->
+      <div class="lg:col-span-7 flex flex-col gap-6">
+
+        <!-- Tarjeta: Cámara en tiempo real -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="camera" class="w-5 h-5 text-slate-700"></i>
+              <h2 class="font-semibold text-slate-800 text-base">Cámara en tiempo real</h2>
+            </div>
+            <span class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-medium px-3 py-1 rounded-full">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              En vivo
+            </span>
+          </div>
+
+          <!-- Visor de Cámara Simulado -->
+          <div class="relative rounded-xl overflow-hidden bg-slate-900 aspect-[16/10] flex items-center justify-center shadow-inner">
+            <img 
+              src="https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=900&q=80" 
+              alt="Vista previa de grano de arroz" 
+              class="w-full h-full object-cover opacity-95"
+            />
+            
+            <!-- Etiqueta superior flotante -->
+            <div class="absolute top-3.5 bg-slate-900/80 backdrop-blur-sm text-white text-xs sm:text-sm font-medium px-4 py-1.5 rounded-full flex items-center gap-2 shadow">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span>Arroz (98.7% confianza)</span>
+            </div>
+
+            <!-- Marco de escaneo verde -->
+            <div class="absolute inset-x-16 inset-y-12 sm:inset-x-28 sm:inset-y-14 pointer-events-none">
+              <div class="scanner-corner top-0 left-0 border-t-[3px] border-l-[3px] rounded-tl-sm"></div>
+              <div class="scanner-corner top-0 right-0 border-t-[3px] border-r-[3px] rounded-tr-sm"></div>
+              <div class="scanner-corner bottom-0 left-0 border-b-[3px] border-l-[3px] rounded-bl-sm"></div>
+              <div class="scanner-corner bottom-0 right-0 border-b-[3px] border-r-[3px] rounded-br-sm"></div>
+            </div>
+          </div>
+
+          <!-- SOLO DOS BOTONES: Scan y Formulario (Sin funcionamiento) -->
+          <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <button 
+              type="button" 
+              class="w-full flex items-center justify-center gap-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-5 rounded-xl shadow-sm transition cursor-pointer"
+            >
+              <i data-lucide="scan-line" class="w-5 h-5"></i>
+              <span>Scan</span>
+            </button>
+
+            <button 
+              type="button" 
+              class="w-full flex items-center justify-center gap-2.5 bg-white hover:bg-slate-50 text-slate-700 font-semibold py-3 px-5 rounded-xl border border-slate-300 shadow-sm transition cursor-pointer"
+            >
+              <i data-lucide="file-text" class="w-5 h-5 text-slate-600"></i>
+              <span>Formulario</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Tarjeta: ¿Cómo funciona? -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+          <h3 class="font-semibold text-slate-800 text-base mb-4">¿Cómo funciona?</h3>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start text-center">
+            <!-- Paso 1 -->
+            <div class="flex flex-col items-center p-2">
+              <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center mb-2.5">
+                <i data-lucide="camera" class="w-5 h-5"></i>
+              </div>
+              <h4 class="font-semibold text-xs text-slate-800">1. Capturar</h4>
+              <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                Toma una fotografía del producto con la cámara.
+              </p>
+            </div>
+
+            <!-- Paso 2 -->
+            <div class="flex flex-col items-center p-2 relative">
+              <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center mb-2.5">
+                <i data-lucide="cpu" class="w-5 h-5"></i>
+              </div>
+              <h4 class="font-semibold text-xs text-slate-800">2. Reconocer</h4>
+              <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                El sistema identifica si el producto es maíz, frijol o arroz.
+              </p>
+            </div>
+
+            <!-- Paso 3 -->
+            <div class="flex flex-col items-center p-2">
+              <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center mb-2.5">
+                <i data-lucide="database" class="w-5 h-5"></i>
+              </div>
+              <h4 class="font-semibold text-xs text-slate-800">3. Consultar</h4>
+              <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                Si se reconoce, se muestran los datos desde la base de datos.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Columna Derecha (5 cols): Tarjetas de Estado de Reconocimiento -->
+      <div class="lg:col-span-5 flex flex-col gap-6">
+
+        <!-- Tarjeta 1: Producto reconocido -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <!-- Cabecera verde -->
+          <div class="bg-emerald-50/70 border-b border-emerald-100 px-5 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center">
+                <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
+              </div>
+              <h3 class="font-semibold text-emerald-900 text-base">Producto reconocido</h3>
+            </div>
+            <span class="bg-emerald-100 text-emerald-800 text-xs font-semibold px-3 py-1 rounded-full">
+              Confianza: 98.7%
+            </span>
+          </div>
+
+          <!-- Cuerpo -->
+          <div class="p-5 flex flex-col sm:flex-row gap-4 items-start">
+            <img 
+              src="https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=300&q=80" 
+              alt="Arroz" 
+              class="w-28 h-28 rounded-xl object-cover border border-slate-200 shrink-0"
+            />
+            <div class="flex-1 space-y-2 text-sm">
+              <div>
+                <h4 class="text-lg font-bold text-slate-900 leading-none">ARROZ</h4>
+                <p class="text-xs italic text-slate-400 mt-1">Oryza sativa</p>
+              </div>
+
+              <div class="grid grid-cols-[95px_1fr] gap-y-1.5 text-xs pt-1">
+                <span class="font-semibold text-slate-700">Precio:</span>
+                <span class="font-bold text-emerald-600">$ 2.50 USD / kg</span>
+
+                <span class="font-semibold text-slate-700">Categoría:</span>
+                <span class="text-slate-600">Cereales</span>
+
+                <span class="font-semibold text-slate-700">Descripción:</span>
+                <span class="text-slate-600 leading-snug">
+                  Grano básico de consumo alimenticio, buena fuente de carbohidratos y energía.
+                </span>
+
+                <span class="font-semibold text-slate-700">Stock disponible:</span>
+                <span class="font-semibold text-slate-800">120 kg</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tarjeta 2: Producto no reconocido -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <!-- Cabecera roja -->
+          <div class="bg-red-50/70 border-b border-red-100 px-5 py-3.5 flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-full bg-red-500 text-white flex items-center justify-center">
+              <i data-lucide="x" class="w-4 h-4 stroke-[3]"></i>
+            </div>
+            <h3 class="font-semibold text-red-900 text-base">Producto no reconocido</h3>
+          </div>
+
+          <!-- Cuerpo -->
+          <div class="p-5 flex flex-col sm:flex-row gap-4 items-center sm:items-start">
+            <img 
+              src="https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=300&q=80" 
+              alt="Objeto no reconocido" 
+              class="w-28 h-28 rounded-xl object-cover border border-slate-200 shrink-0"
+            />
+            <div class="space-y-2.5">
+              <span class="inline-block bg-red-100 text-red-700 text-xs font-semibold px-3 py-1 rounded-full">
+                No reconocido
+              </span>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                El objeto detectado no corresponde a ninguno de los productos soportados: 
+                <strong class="text-slate-800">maíz, frijol o arroz</strong>.
+              </p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- Sección Inferior: Tabla de Inventario -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <h3 class="font-semibold text-slate-800 text-base">
+          Inventario (Productos registrados)
+        </h3>
+
+        <!-- Buscador visual -->
+        <div class="relative w-full sm:w-64">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input 
+            type="text" 
+            placeholder="Buscar producto..." 
+            class="w-full pl-9 pr-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-700"
+          />
+        </div>
+      </div>
+
+      <!-- Tabla -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100/80 text-slate-700 text-xs uppercase tracking-wider">
+              <th class="py-3 px-4 rounded-l-lg font-semibold">Producto</th>
+              <th class="py-3 px-4 font-semibold">Descripción</th>
+              <th class="py-3 px-4 font-semibold">Precio</th>
+              <th class="py-3 px-4 font-semibold">Stock</th>
+              <th class="py-3 px-4 rounded-r-lg font-semibold text-right">Estado</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-sm">
+            <!-- Fila 1: Maíz -->
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-3 px-4">
+                <div class="flex items-center gap-3">
+                  <img 
+                    src="https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=100&q=80" 
+                    alt="Maíz" 
+                    class="w-9 h-9 rounded-lg object-cover border border-slate-200"
+                  />
+                  <span class="font-semibold text-slate-800">Maíz</span>
+                </div>
+              </td>
+              <td class="py-3 px-4 text-slate-600 text-xs sm:text-sm">
+                Grano seco de maíz, utilizado para consumo humano y animal.
+              </td>
+              <td class="py-3 px-4 font-medium text-slate-800 whitespace-nowrap">$ 1.80 USD / kg</td>
+              <td class="py-3 px-4 text-slate-700 whitespace-nowrap">200 kg</td>
+              <td class="py-3 px-4 text-right">
+                <span class="inline-block bg-emerald-100 text-emerald-700 text-xs font-semibold px-3 py-1 rounded-full">
+                  Disponible
+                </span>
+              </td>
+            </tr>
+
+            <!-- Fila 2: Frijol -->
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-3 px-4">
+                <div class="flex items-center gap-3">
+                  <img 
+                    src="https://images.unsplash.com/photo-1551462147-ff29053bfc14?auto=format&fit=crop&w=100&q=80" 
+                    alt="Frijol" 
+                    class="w-9 h-9 rounded-lg object-cover border border-slate-200"
+                  />
+                  <span class="font-semibold text-slate-800">Frijol</span>
+                </div>
+              </td>
+              <td class="py-3 px-4 text-slate-600 text-xs sm:text-sm">
+                Leguminosa de alto contenido proteico, ideal para diversas recetas.
+              </td>
+              <td class="py-3 px-4 font-medium text-slate-800 whitespace-nowrap">$ 3.20 USD / kg</td>
+              <td class="py-3 px-4 text-slate-700 whitespace-nowrap">150 kg</td>
+              <td class="py-3 px-4 text-right">
+                <span class="inline-block bg-emerald-100 text-emerald-700 text-xs font-semibold px-3 py-1 rounded-full">
+                  Disponible
+                </span>
+              </td>
+            </tr>
+
+            <!-- Fila 3: Arroz -->
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-3 px-4">
+                <div class="flex items-center gap-3">
+                  <img 
+                    src="https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=100&q=80" 
+                    alt="Arroz" 
+                    class="w-9 h-9 rounded-lg object-cover border border-slate-200"
+                  />
+                  <span class="font-semibold text-slate-800">Arroz</span>
+                </div>
+              </td>
+              <td class="py-3 px-4 text-slate-600 text-xs sm:text-sm">
+                Grano básico de consumo alimenticio, rico en carbohidratos.
+              </td>
+              <td class="py-3 px-4 font-medium text-slate-800 whitespace-nowrap">$ 2.50 USD / kg</td>
+              <td class="py-3 px-4 text-slate-700 whitespace-nowrap">120 kg</td>
+              <td class="py-3 px-4 text-right">
+                <span class="inline-block bg-emerald-100 text-emerald-700 text-xs font-semibold px-3 py-1 rounded-full">
+                  Disponible
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Inicializar iconos -->
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html>
