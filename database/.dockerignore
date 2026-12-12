@@ -1,0 +1,6 @@
+# Archivos que NO se copian a la imagen de la base de datos
+node_modules
+.env
+data
+**/.DS_Store
+**/CLAUDE.md

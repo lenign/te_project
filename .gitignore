@@ -42,3 +42,8 @@ next-env.d.ts
 
 # Tests
 coverage/
+# Cliente de Prisma generado (se regenera con "npx prisma generate")
+frontend/lib/generated/
+
+
+CLAUDE.md

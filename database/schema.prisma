@@ -1,0 +1,54 @@
+// ============================================================
+// Esquema de la base de datos (SQLite + Prisma)
+// ------------------------------------------------------------
+// Este archivo vive FUERA del frontend, en /database, para que
+// la base de datos tenga su propia carpeta (y su propio volumen
+// en Docker). La URL de conexión se define en
+// frontend/prisma.config.ts mediante la variable DATABASE_URL.
+// ============================================================
+
+// Genera el cliente de Prisma dentro del frontend, que es quien lo usa.
+generator client {
+  provider = "prisma-client"
+  output   = "../frontend/lib/generated/prisma"
+}
+
+// Motor de base de datos: SQLite (un solo archivo .db).
+datasource db {
+  provider = "sqlite"
+}
+
+// Catálogo de productos: cada producto distinto que se ha reconocido.
+model Producto {
+  id        Int      @id @default(autoincrement())
+  nombre    String
+  marca     String?
+  categoria String?
+  creadoEn  DateTime @default(now())
+
+  // Un producto puede tener muchos reconocimientos (historial).
+  reconocimientos Reconocimiento[]
+
+  // Evita duplicar el mismo producto (mismo nombre + marca).
+  @@unique([nombre, marca])
+}
+
+// Historial: cada vez que la cámara reconoce un producto.
+model Reconocimiento {
+  id         Int      @id @default(autoincrement())
+  confianza  Float // Valor entre 0 y 1 que devuelve Claude
+  creadoEn   DateTime @default(now())
+
+  productoId Int
+  producto   Producto @relation(fields: [productoId], references: [id])
+}
+
+// Registro manual: lo que el usuario ingresa en el formulario
+// (tipo de producto, peso y observaciones).
+model Registro {
+  id            Int      @id @default(autoincrement())
+  tipo          String // "Maíz", "Frijol" o "Arroz"
+  peso          Float // En libras
+  observaciones String?
+  creadoEn      DateTime @default(now())
+}

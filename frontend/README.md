@@ -40,3 +40,13 @@ presiona `Ctrl+C` en la terminal.
 
 La aplicación acepta imágenes JPG, PNG y WebP de hasta 5 MB. Si la imagen no
 muestra claramente frijol, maíz o arroz, el resultado será “No reconocido”.
+
+## Vistas integradas
+
+- `/`: reconocimiento público de granos con Gemini.
+- `/login`: inicio de sesión para acceder al inventario.
+- `/inventario`: cámara, resultado, registro y tabla de inventario.
+
+La vista `/inventario` está protegida por la sesión. El inicio de sesión
+redirige a esa vista; el reconocimiento de la página principal sigue disponible
+sin autenticación.
