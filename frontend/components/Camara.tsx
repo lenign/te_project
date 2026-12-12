@@ -6,9 +6,32 @@ import { CameraOff, FileText, ScanLine } from "lucide-react";
 import Panel from "./Panel";
 import { claseBotonPrimario, claseBotonSecundario } from "@/lib/estilos";
 
-export default function Camara() {
+type RespuestaReconocimiento = {
+  classification: "frijol" | "maiz" | "arroz" | "no_reconocido";
+  explanation: string;
+};
+
+type Props = {
+  alReconocer: (resultado: RespuestaReconocimiento) => void;
+  alCambiarEstado: (cargando: boolean, error?: string) => void;
+};
+
+function esRespuestaReconocimiento(value: unknown): value is RespuestaReconocimiento {
+  if (typeof value !== "object" || value === null) return false;
+  const respuesta = value as Record<string, unknown>;
+  return (
+    (respuesta.classification === "frijol" ||
+      respuesta.classification === "maiz" ||
+      respuesta.classification === "arroz" ||
+      respuesta.classification === "no_reconocido") &&
+    typeof respuesta.explanation === "string"
+  );
+}
+
+export default function Camara({ alReconocer, alCambiarEstado }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [error, setError] = useState("");
+  const [escaneando, setEscaneando] = useState(false);
 
   useEffect(() => {
     let stream: MediaStream | null = null;
@@ -25,6 +48,63 @@ export default function Camara() {
     // 2. Al salir de la página apagamos la cámara.
     return () => stream?.getTracks().forEach((t) => t.stop());
   }, []);
+
+  async function escanear() {
+    const video = videoRef.current;
+    if (!video || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
+      alCambiarEstado(false, "espera a que la cámara esté lista");
+      return;
+    }
+
+    setEscaneando(true);
+    alCambiarEstado(true);
+
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const contexto = canvas.getContext("2d");
+      if (!contexto) throw new Error("No se pudo preparar la imagen");
+
+      contexto.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob(
+          (resultado) =>
+            resultado ? resolve(resultado) : reject(new Error("No se pudo capturar la imagen")),
+          "image/jpeg",
+          0.92,
+        );
+      });
+
+      const formData = new FormData();
+      formData.append("image", blob, "captura.jpg");
+      const respuesta = await fetch("/api/reconocer", {
+        method: "POST",
+        body: formData,
+      });
+      const payload: unknown = await respuesta.json();
+
+      if (!respuesta.ok || !esRespuestaReconocimiento(payload)) {
+        const mensaje =
+          typeof payload === "object" &&
+          payload !== null &&
+          "error" in payload &&
+          typeof payload.error === "string"
+            ? payload.error
+            : "No se pudo reconocer la imagen";
+        throw new Error(mensaje);
+      }
+
+      alReconocer(payload);
+      alCambiarEstado(false);
+    } catch (caught) {
+      const mensaje =
+        caught instanceof Error ? caught.message : "No se pudo reconocer la imagen";
+      alCambiarEstado(false, mensaje);
+    } finally {
+      setEscaneando(false);
+    }
+  }
 
   // Estado que se muestra a la derecha de la barra de título.
   const estado = error ? (
@@ -57,10 +137,15 @@ export default function Camara() {
         </div>
       </div>
 
-      {/* Acciones: "scan" se conectará con /api/reconocer; "formulario" lleva al registro. */}
+      {/* Acciones */}
       <div className="p-3 flex gap-3">
-        <button type="button" className={`${claseBotonPrimario} flex-1`}>
-          <ScanLine className="w-4 h-4" /> scan
+        <button
+          type="button"
+          onClick={escanear}
+          disabled={escaneando || Boolean(error)}
+          className={`${claseBotonPrimario} flex-1`}
+        >
+          <ScanLine className="w-4 h-4" /> {escaneando ? "escaneando..." : "scan"}
         </button>
         <button
           type="button"

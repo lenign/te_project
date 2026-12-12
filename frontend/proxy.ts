@@ -1,6 +1,7 @@
 // ============================================================
 // Proxy (antes "middleware"): se ejecuta ANTES de cada página.
-// - Sin sesión válida   -> redirige a /login, salvo en la vista pública (/)
+// - La raíz (/) -> /login sin sesión, o /inventario con sesión
+// - Sin sesión válida   -> redirige a /login
 // - Con sesión en /login -> redirige al inventario (/inventario)
 // ============================================================
 import { NextResponse, type NextRequest } from "next/server";
@@ -11,7 +12,12 @@ export function proxy(request: NextRequest) {
   const enLogin = request.nextUrl.pathname === "/login";
   const esRaiz = request.nextUrl.pathname === "/";
 
-  if (!usuario && !enLogin && !esRaiz) {
+  if (esRaiz) {
+    return NextResponse.redirect(
+      new URL(usuario ? "/inventario" : "/login", request.url),
+    );
+  }
+  if (!usuario && !enLogin) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
   if (usuario && enLogin) {

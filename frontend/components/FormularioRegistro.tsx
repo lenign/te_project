@@ -10,7 +10,16 @@ import { claseBotonPrimario, claseEtiqueta, claseInput } from "@/lib/estilos";
 
 const estadoInicial: EstadoFormulario = { ok: false, mensaje: "" };
 
-export default function FormularioRegistro() {
+export type ProductoReconocido = {
+  tipo: string;
+  descripcion: string;
+};
+
+type Props = Readonly<{
+  producto?: ProductoReconocido | null;
+}>;
+
+export default function FormularioRegistro({ producto = null }: Props) {
   const [estado, accion, guardando] = useActionState(guardarRegistro, estadoInicial);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -18,6 +27,21 @@ export default function FormularioRegistro() {
   useEffect(() => {
     if (estado.ok) formRef.current?.reset();
   }, [estado]);
+
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form) return;
+
+    const tipo = form.elements.namedItem("tipo");
+    const observaciones = form.elements.namedItem("observaciones");
+
+    if (tipo instanceof HTMLSelectElement) {
+      tipo.value = producto?.tipo ?? "";
+    }
+    if (observaciones instanceof HTMLTextAreaElement) {
+      observaciones.value = producto?.descripcion ?? "";
+    }
+  }, [producto]);
 
   return (
     <Panel titulo="registro.form" id="formulario-registro">

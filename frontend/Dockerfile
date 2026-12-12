@@ -8,7 +8,7 @@
 # Construir solo esta imagen (desde la carpeta frontend/):
 #   docker build --build-context database=../database -t te-frontend .
 # ============================================================
-FROM node:20-slim
+FROM node:22-slim
 
 # Estructura dentro del contenedor (igual que en el repo):
 #   /app/frontend        -> la app de Next.js

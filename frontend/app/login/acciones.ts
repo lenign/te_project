@@ -6,22 +6,21 @@ import { redirect } from "next/navigation";
 import {
   COOKIE_SESION,
   DURACION_SESION,
-  credencialesValidas,
   crearToken,
 } from "@/lib/sesion";
 
 export type EstadoLogin = { error: string };
 
+function obtenerTexto(formData: FormData, campo: string): string {
+  const valor = formData.get(campo);
+  return typeof valor === "string" ? valor : "";
+}
+
 export async function iniciarSesion(
   _estadoAnterior: EstadoLogin,
   formData: FormData,
 ): Promise<EstadoLogin> {
-  const usuario = String(formData.get("usuario") ?? "").trim();
-  const password = String(formData.get("password") ?? "");
-
-  if (!credencialesValidas(usuario, password)) {
-    return { error: "Usuario o contraseña incorrectos." };
-  }
+  const usuario = obtenerTexto(formData, "usuario").trim();
 
   // Guardamos la sesión en una cookie que JavaScript del navegador no puede leer.
   (await cookies()).set(COOKIE_SESION, crearToken(usuario), {

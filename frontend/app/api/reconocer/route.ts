@@ -7,8 +7,34 @@ const allowedClassifications = [
 ] as const;
 const geminiModels = ["gemini-3.8-flash", "gemini-3.5-flash-lite"] as const;
 
+type Classification = (typeof allowedClassifications)[number];
+type Recognition = {
+  classification: Classification;
+  explanation: string;
+};
+type ImageInput = {
+  imageBytes: Buffer;
+  mimeType: string;
+};
+type RequestResult<T> = { value: T } | { error: Response };
+type GeminiRequestResult =
+  | { response: Response; modelUsed: (typeof geminiModels)[number] }
+  | { error: Response };
+type RecognitionResult =
+  | { recognition: Recognition }
+  | { error: "missing-output" | "invalid-json" | "invalid-result" };
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
+}
+
+function isClassification(value: unknown): value is Classification {
+  return (
+    value === "frijol" ||
+    value === "maiz" ||
+    value === "arroz" ||
+    value === "no_reconocido"
+  );
 }
 
 function getImageMimeType(bytes: Buffer): string | null {
@@ -69,52 +95,53 @@ function getModelOutputText(payload: unknown): string | null {
   return null;
 }
 
-export async function POST(request: Request) {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) {
-    return Response.json(
-      {
-        error:
-          "Falta configurar GEMINI_API_KEY. Añádela al archivo .env.local y reinicia el servidor.",
-      },
-      { status: 503 },
-    );
-  }
-
+async function readImageInput(request: Request): Promise<RequestResult<ImageInput>> {
   let formData: FormData;
   try {
     formData = await request.formData();
   } catch {
-    return Response.json(
-      { error: "No se pudo leer el archivo enviado." },
-      { status: 400 },
-    );
+    return {
+      error: Response.json(
+        { error: "No se pudo leer el archivo enviado." },
+        { status: 400 },
+      ),
+    };
   }
 
   const image = formData.get("image");
   if (!(image instanceof File)) {
-    return Response.json(
-      { error: "Selecciona una imagen antes de continuar." },
-      { status: 400 },
-    );
+    return {
+      error: Response.json(
+        { error: "Selecciona una imagen antes de continuar." },
+        { status: 400 },
+      ),
+    };
   }
 
   if (image.size === 0 || image.size > maxImageSize) {
-    return Response.json(
-      { error: "La imagen debe pesar entre 1 byte y 5 MB." },
-      { status: 400 },
-    );
+    return {
+      error: Response.json(
+        { error: "La imagen debe pesar entre 1 byte y 5 MB." },
+        { status: 400 },
+      ),
+    };
   }
 
   const imageBytes = Buffer.from(await image.arrayBuffer());
   const mimeType = getImageMimeType(imageBytes);
   if (!mimeType) {
-    return Response.json(
-      { error: "El archivo debe ser una imagen JPG, PNG o WebP válida." },
-      { status: 400 },
-    );
+    return {
+      error: Response.json(
+        { error: "El archivo debe ser una imagen JPG, PNG o WebP válida." },
+        { status: 400 },
+      ),
+    };
   }
 
+  return { value: { imageBytes, mimeType } };
+}
+
+function createRequestBody(imageBytes: Buffer, mimeType: string) {
   const prompt = [
     "Identifica el producto principal visible en esta imagen.",
     "Clasifícalo únicamente como frijol, maiz, arroz o no_reconocido.",
@@ -123,7 +150,7 @@ export async function POST(request: Request) {
     "Responde en español, de forma breve y objetiva.",
   ].join(" ");
 
-  const requestBody = {
+  return {
     store: false,
     input: [
       { type: "text", text: prompt },
@@ -150,7 +177,34 @@ export async function POST(request: Request) {
       },
     },
   };
+}
 
+function getConnectionError(
+  error: unknown,
+  model: (typeof geminiModels)[number],
+): Response {
+  if (error instanceof Error && error.name === "TimeoutError") {
+    return Response.json(
+      { error: "El análisis tardó demasiado. Inténtalo de nuevo." },
+      { status: 504 },
+    );
+  }
+
+  console.error("No se pudo conectar con Gemini", {
+    model,
+    name: error instanceof Error ? error.name : "UnknownError",
+    message: error instanceof Error ? error.message : "Error desconocido",
+  });
+  return Response.json(
+    { error: "No se pudo conectar con Gemini. Inténtalo de nuevo." },
+    { status: 502 },
+  );
+}
+
+async function requestGemini(
+  apiKey: string,
+  requestBody: ReturnType<typeof createRequestBody>,
+): Promise<GeminiRequestResult> {
   let geminiResponse: Response | undefined;
   let modelUsed: (typeof geminiModels)[number] = geminiModels[0];
   for (const [index, model] of geminiModels.entries()) {
@@ -170,22 +224,7 @@ export async function POST(request: Request) {
         },
       );
     } catch (error) {
-      if (error instanceof Error && error.name === "TimeoutError") {
-        return Response.json(
-          { error: "El análisis tardó demasiado. Inténtalo de nuevo." },
-          { status: 504 },
-        );
-      }
-
-      console.error("No se pudo conectar con Gemini", {
-        model,
-        name: error instanceof Error ? error.name : "UnknownError",
-        message: error instanceof Error ? error.message : "Error desconocido",
-      });
-      return Response.json(
-        { error: "No se pudo conectar con Gemini. Inténtalo de nuevo." },
-        { status: 502 },
-      );
+      return { error: getConnectionError(error, model) };
     }
 
     if (geminiResponse.status !== 503 || index === geminiModels.length - 1) {
@@ -196,16 +235,24 @@ export async function POST(request: Request) {
       model,
       fallbackModel: geminiModels[index + 1],
     });
-    await geminiResponse.body?.cancel();
+    void geminiResponse.body?.cancel();
   }
 
   if (!geminiResponse) {
-    return Response.json(
-      { error: "No se pudo iniciar el análisis. Inténtalo de nuevo." },
-      { status: 502 },
-    );
+    return {
+      error: Response.json(
+        { error: "No se pudo iniciar el análisis. Inténtalo de nuevo." },
+        { status: 502 },
+      ),
+    };
   }
 
+  return { response: geminiResponse, modelUsed };
+}
+
+async function readGeminiPayload(
+  geminiResponse: Response,
+): Promise<RequestResult<unknown>> {
   let payload: unknown;
   try {
     payload = await geminiResponse.json();
@@ -213,12 +260,22 @@ export async function POST(request: Request) {
     console.error("Gemini devolvió una respuesta que no es JSON", {
       status: geminiResponse.status,
     });
-    return Response.json(
-      { error: "Gemini devolvió una respuesta inválida. Inténtalo de nuevo." },
-      { status: 502 },
-    );
+    return {
+      error: Response.json(
+        { error: "Gemini devolvió una respuesta inválida. Inténtalo de nuevo." },
+        { status: 502 },
+      ),
+    };
   }
 
+  return { value: payload };
+}
+
+function getGeminiErrorResponse(
+  geminiResponse: Response,
+  payload: unknown,
+  modelUsed: (typeof geminiModels)[number],
+): Response | null {
   if (!geminiResponse.ok) {
     const providerError =
       isRecord(payload) && isRecord(payload.error) ? payload.error : null;
@@ -267,40 +324,85 @@ export async function POST(request: Request) {
     );
   }
 
+  return null;
+}
+
+function parseRecognition(payload: unknown): RecognitionResult {
   const outputText = getModelOutputText(payload);
   if (!outputText) {
-    return Response.json(
-      { error: "Gemini no devolvió un resultado de reconocimiento." },
-      { status: 502 },
-    );
+    return { error: "missing-output" };
   }
 
   let result: unknown;
   try {
     result = JSON.parse(outputText);
   } catch {
-    return Response.json(
-      { error: "Gemini devolvió un resultado que no se pudo interpretar." },
-      { status: 502 },
-    );
+    return { error: "invalid-json" };
   }
 
   if (
     !isRecord(result) ||
-    typeof result.classification !== "string" ||
-    !allowedClassifications.some(
-      (classification) => classification === result.classification,
-    ) ||
+    !isClassification(result.classification) ||
     typeof result.explanation !== "string"
   ) {
+    return { error: "invalid-result" };
+  }
+
+  return {
+    recognition: {
+      classification: result.classification,
+      explanation: result.explanation,
+    },
+  };
+}
+
+const recognitionErrors = {
+  "missing-output": "Gemini no devolvió un resultado de reconocimiento.",
+  "invalid-json":
+    "Gemini devolvió un resultado que no se pudo interpretar.",
+  "invalid-result":
+    "Gemini devolvió un resultado de reconocimiento inválido.",
+} as const;
+
+export async function POST(request: Request) {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) {
     return Response.json(
-      { error: "Gemini devolvió un resultado de reconocimiento inválido." },
+      {
+        error:
+          "Falta configurar GEMINI_API_KEY. Añádela al archivo .env.local y reinicia el servidor.",
+      },
+      { status: 503 },
+    );
+  }
+
+  const imageResult = await readImageInput(request);
+  if ("error" in imageResult) return imageResult.error;
+
+  const requestBody = createRequestBody(
+    imageResult.value.imageBytes,
+    imageResult.value.mimeType,
+  );
+  const geminiResult = await requestGemini(apiKey, requestBody);
+  if ("error" in geminiResult) return geminiResult.error;
+
+  const payloadResult = await readGeminiPayload(geminiResult.response);
+  if ("error" in payloadResult) return payloadResult.error;
+
+  const errorResponse = getGeminiErrorResponse(
+    geminiResult.response,
+    payloadResult.value,
+    geminiResult.modelUsed,
+  );
+  if (errorResponse) return errorResponse;
+
+  const recognitionResult = parseRecognition(payloadResult.value);
+  if ("error" in recognitionResult) {
+    return Response.json(
+      { error: recognitionErrors[recognitionResult.error] },
       { status: 502 },
     );
   }
 
-  return Response.json({
-    classification: result.classification,
-    explanation: result.explanation,
-  });
+  return Response.json(recognitionResult.recognition);
 }
